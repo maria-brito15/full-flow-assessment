@@ -1,0 +1,128 @@
+name: CI/CD Pipeline - Saude (Java + React)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: saude_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: maven
+
+      - name: Testes Unitários (JUnit 5 + Mockito)
+        run: mvn test -Dtest="*ControllerTest" -B
+
+      - name: Testes de Integração
+        run: mvn test -Dtest="IntegracaoTest" -B
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: saude_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+
+      - name: Cobertura de código (JaCoCo)
+        run: mvn verify -B
+
+  test-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes unitários React (Jest)
+        run: npm test -- --coverage --watchAll=false
+
+      - name: Build de produção
+        run: npm run build
+
+  deploy:
+    needs: [test-backend, test-frontend]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Build das imagens Docker
+        run: docker-compose build
+
+      - name: Testes de Aceitação (E2E)
+        run: |
+          docker-compose up -d
+          sleep 20
+          curl -f http://localhost:8080/api/profissionais || exit 1
+          curl -f http://localhost:3000 || exit 1
+          echo "Testes de aceitação passaram!"
+          docker-compose down
+
+      - name: Login no AWS ECR
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Push imagens para Amazon ECR
+        run: |
+          aws ecr get-login-password | docker login --username AWS --password-stdin ${{ secrets.ECR_REGISTRY }}
+          docker tag saude-backend:latest ${{ secrets.ECR_REGISTRY }}/saude-backend:latest
+          docker tag saude-frontend:latest ${{ secrets.ECR_REGISTRY }}/saude-frontend:latest
+          docker push ${{ secrets.ECR_REGISTRY }}/saude-backend:latest
+          docker push ${{ secrets.ECR_REGISTRY }}/saude-frontend:latest
+
+      - name: Deploy para AWS ECS
+        run: |
+          aws ecs update-service --cluster saude-cluster --service saude-backend --force-new-deployment
+          aws ecs update-service --cluster saude-cluster --service saude-frontend --force-new-deployment
+
+      - name: Health Check
+        run: |
+          sleep 30
+          curl -f http://${{ secrets.AWS_APP_URL }}/api/profissionais || exit 1
+          echo "Aplicação em produção na AWS!"
