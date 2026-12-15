@@ -1,129 +1,86 @@
-# Saúde - Sistema de Gestão de Saúde
+# Sistema de gestão de saúde
 
-Sistema de gestão para profissionais de saúde, atendimentos, receitas e exames laboratoriais – demonstração do ciclo completo de desenvolvimento de software.
+**Português** · [English](README.en.md)
+
+Sistema para gerenciar profissionais de saúde, atendimentos, receitas e exames. Projeto acadêmico que percorre o ciclo completo de desenvolvimento: código, testes, containers e CI/CD.
+
+![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?logo=springboot&logoColor=white)
+![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
+> **Status:** a última execução do pipeline no GitHub Actions, em junho de 2026, falhou. A publicação na AWS depende de credenciais que precisam ser configuradas no repositório.
+
+## Funcionalidades
+
+- Cadastro de médicos, fisioterapeutas e psicólogos
+- Agendamento de atendimentos, com link de videoconferência
+- Receitas validadas pela categoria: remédio para médicos, atividade física para fisioterapeutas e atividade mental para psicólogos
+- Registro de exames por atendimento
+- Documentação da API com Swagger
 
 ## Tecnologias
 
-| Camada         | Tecnologia                  |
-| -------------- | --------------------------- |
-| Backend        | Java 17 + Spring Boot 3.2   |
-| Frontend       | React 18 + React Router     |
-| Banco de Dados | PostgreSQL 15               |
-| Build Backend  | Maven                       |
-| Build Frontend | Node.js 20 + npm            |
-| Versionamento  | Git + GitHub                |
-| CI/CD          | GitHub Actions              |
-| Containers     | Docker + Docker Compose     |
-| Produção       | AWS (ECS + RDS + ECR + ALB) |
+| Camada | Escolha |
+|---|---|
+| Back-end | Java 17, Spring Boot 3.2 e Spring Data JPA |
+| Interface | React 18 e React Router |
+| Banco de dados | PostgreSQL 15 |
+| Testes | JUnit 5, Mockito, JaCoCo e Jest |
+| Infraestrutura | Docker Compose, GitHub Actions e AWS (ECR e ECS) |
 
-## Estrutura do Projeto
-
-```
-└── 📁es2-fluxo-completo
-    └── 📁.github
-        └── 📁workflows
-            ├── ci-cd.yml
-    └── 📁backend
-        └── 📁main
-            └── 📁java
-                └── 📁com
-                    └── 📁saude
-                        └── 📁controller
-                            ├── AtendimentoController.java
-                            ├── ExameController.java
-                            ├── ProfissionalController.java
-                        └── 📁model
-                            ├── Atendimento.java
-                            ├── CategoriaProfissional.java
-                            ├── ExameLaboratorio.java
-                            ├── ProfissionalSaude.java
-                            ├── Receita.java
-                            ├── TipoReceita.java
-                        └── 📁repository
-                            ├── AtendimentoRepository.java
-                            ├── ExameRepository.java
-                            ├── ProfissionalRepository.java
-                        ├── SaudeApplication.java
-            └── 📁resources
-                ├── application.properties
-                ├── application.properties.example
-        └── 📁test
-            └── 📁java
-                └── 📁com
-                    └── 📁saude
-                        └── 📁controller
-                            ├── AtendimentoControllerTest.java
-                            ├── ExameControllerTest.java
-                            ├── ProfissionalControllerTest.java
-                        ├── IntegracaoTest.java
-            └── 📁resources
-                ├── application-test.properties
-                ├── application-test.properties.example
-        ├── Dockerfile
-        ├── pom.xml
-    └── 📁frontend
-        └── 📁public
-            ├── index.html
-            ├── manifest.json
-        └── 📁src
-            └── 📁components
-                ├── AtendimentoForm.js
-                ├── AtendimentoList.js
-                ├── ExameForm.js
-                ├── ExameList.js
-                ├── ProfissionalForm.js
-                ├── ProfissionalList.js
-            └── 📁services
-                ├── api.js
-            ├── App.css
-            ├── App.js
-            ├── index.css
-            ├── index.js
-        ├── Dockerfile
-        ├── nginx.conf
-        ├── package-lock.json
-        ├── package.json
-    ├── .gitignore
-    ├── docker-compose.yml
-    ├── README.md
-    └── render.yaml
-```
-
-## Como Executar (Desenvolvimento)
+## Como executar
 
 ```bash
-# Usando Docker Compose
-docker-compose up -d
-
-# Backend disponível em: http://localhost:8080
-# Frontend disponível em: http://localhost:3000
+git clone https://github.com/maria-brito15/full-flow-assessment.git
+cd full-flow-assessment
 ```
-
-## Como Executar Testes
 
 ```bash
-# Backend (JUnit 5 + Mockito)
-cd backend
-mvn test
-
-# Frontend (Jest)
-cd frontend
-npm test
+docker compose up -d
 ```
 
-## Divisão de Trabalho
+| Serviço | Endereço |
+|---|---|
+| Interface | `http://localhost:3000` |
+| API | `http://localhost:8080/api` |
+| Swagger | `http://localhost:8080/swagger-ui.html` |
 
-- **DEV- Maria Eduarda:** Desenvolvimento completo do sistema, incluindo backend (controllers, models, repositories), frontend (componentes React e serviços) e integração com banco de dados PostgreSQL.
+## Estrutura do projeto
 
----
+```
+backend/src/main/java/com/saude/
+├── controller/            # profissionais, atendimentos e exames
+├── model/                 # entidades e categorias
+└── repository/            # acesso ao banco
+frontend/src/
+├── components/            # formulários e listas
+└── services/api.js        # chamadas à API
+.github/workflows/         # testes, build e publicação
+docker-compose.yml         # banco, API e interface
+```
 
-## Modelo de Dados
+## API
 
-- **ProfissionalSaúde**: `id`, `nome`, `telefone`, `endereço`, `categoria` (Médico, Fisioterapeuta, Psicólogo)
-- **Atendimento**: `id`, `data`, `horário`, `título`, `linkVideoConferencia`, `profissional` (FK)
-- **Receita**: `id`, `tipo` (Remédio, Atividade Física, Atividade Mental), `descrição`, `atendimento` (FK)
-- **ExameLaboratório**: `id`, `descrição`, `posologia`, `atendimento` (FK)
+| Recurso | Rota | Operações |
+|---|---|---|
+| Profissionais | `/api/profissionais` | CRUD, busca e filtro por categoria |
+| Atendimentos | `/api/atendimentos` | CRUD, filtro por data e por profissional |
+| Receitas | `/api/atendimentos/{id}/receitas` | Inclusão em um atendimento |
+| Exames | `/api/atendimentos/{id}/exames` e `/api/exames` | Inclusão, consulta, edição e exclusão |
+
+## Testes
+
+```bash
+cd backend && mvn test      # JUnit 5 e Mockito
+cd frontend && npm test     # Jest
+```
 
 ## Referência
 
-Projeto baseado no exemplo do professor: [agenda-web](https://github.com/sandrolaudaresfapetec/agenda-web)
+Projeto baseado no exemplo do professor: [agenda-web](https://github.com/sandrolaudaresfapetec/agenda-web).
+
+---
+
+Desenvolvido por [Maria Brito](https://mariabdev.netlify.app/)
