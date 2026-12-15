@@ -10,7 +10,7 @@ Sistema para gerenciar profissionais de saúde, atendimentos, receitas e exames.
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-> **Status:** a última execução do pipeline no GitHub Actions, em junho de 2026, falhou. A publicação na AWS depende de credenciais que precisam ser configuradas no repositório.
+> **Status:** o pipeline no GitHub Actions está falhando. A publicação na AWS depende de credenciais que precisam ser configuradas no repositório.
 
 ## Funcionalidades
 

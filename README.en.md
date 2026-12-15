@@ -10,7 +10,7 @@ A system for managing health professionals, appointments, prescriptions and exam
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-> **Status:** the last GitHub Actions pipeline run, in June 2026, failed. Deployment to AWS depends on credentials that need to be configured in the repository.
+> **Status:** the GitHub Actions pipeline is currently failing. Deployment to AWS depends on credentials that need to be configured in the repository.
 
 ## Features
 
