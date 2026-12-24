@@ -83,4 +83,4 @@ Projeto baseado no exemplo do professor: [agenda-web](https://github.com/sandrol
 
 ---
 
-Desenvolvido por [Maria Brito](https://mariabdev.netlify.app/)
+Desenvolvido por [Maria Brito](https://dudabrito.netlify.app/)
